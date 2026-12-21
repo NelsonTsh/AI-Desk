@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Desk: Compliance & Consequence</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Special+Elite&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="text-slate-900 flex flex-col">
+
+  <!-- TOP STATUS BAR -->
+  <header class="w-full shrink-0 bg-slate-800/95 text-slate-100 border-b-2 border-slate-900 shadow-lg z-30 backdrop-blur-sm">
+    <div class="max-w-[1440px] mx-auto px-4 py-2 flex flex-wrap items-center justify-between gap-2">
+      <!-- Brand / Dept -->
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-slate-700 border border-slate-500 flex items-center justify-center shadow-inner">
+          <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 6l9-4 9 4v6c0 5-3.5 9.74-9 11-5.5-1.26-9-6-9-11V6z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-[10px] font-mono-tech uppercase tracking-wider text-slate-300 leading-none">Bureau of Public Services</div>
+          <div class="text-sm font-extrabold tracking-wide text-white leading-tight">AI DESK // PROTOTYPE</div>
+        </div>
+      </div>
+
+      <!-- Center: Timer & Case Progress -->
+      <div class="flex items-center gap-3 sm:gap-5">
+        <div id="timer-box" class="flex items-center gap-2 bg-slate-900 border border-slate-600 px-2.5 py-1 rounded-lg">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9" />
+            <path stroke-linecap="round" d="M12 7v5l3 2" />
+          </svg>
+          <span id="timer-display" class="font-mono-tech text-sm font-bold text-white">03:15</span>
+        </div>
+
+        <div class="bg-slate-900/70 border border-slate-600 px-2.5 py-1 rounded-lg text-xs font-mono-tech font-bold tracking-wide text-amber-300">
+          <span id="progress-label">FILE 1 OF 3</span>
+        </div>
+      </div>
+
+      <!-- Right: Stability Score Bar -->
+      <div class="flex items-center gap-2.5 min-w-[180px]">
+        <div class="text-right">
+          <div class="text-[10px] font-mono-tech uppercase tracking-wider text-slate-400 leading-none">Stability</div>
+          <div id="stability-text" class="text-xs font-mono-tech font-bold text-emerald-400 leading-tight">100%</div>
+        </div>
+        <div class="w-28 h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-600 p-0.5">
+          <div id="stability-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 100%;"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN WOODEN DESK WORKSPACE -->
+  <main class="flex-1 min-h-0 w-full max-w-[1440px] mx-auto px-4 py-3 flex flex-col justify-between gap-2.5 overflow-hidden">
+
+    <!-- Optional Stage Alert Banner -->
+    <div id="stage-alert" class="hidden shrink-0 bg-red-900/95 text-red-50 border border-red-400 rounded-lg px-4 py-2 shadow-lg flex items-center gap-2.5 urgent-pulse">
+      <svg class="w-5 h-5 text-amber-300 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+      </svg>
+      <div class="text-xs sm:text-sm font-semibold" id="stage-alert-text"></div>
+    </div>
+
+    <!-- MIDDLE ROW: 3 Columns (Rulebook | Case File | AI Pop-ups) -->
+    <div class="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+
+      <!-- 1. LEFT: CLOSED, CLICKABLE RULEBOOK -->
+      <section class="lg:col-span-2 flex flex-col items-center justify-center">
+        <button type="button" onclick="openRulebook()" id="rulebook-closed-btn"
+          class="rulebook-closed w-full max-w-[200px] lg:max-w-none rounded-r-2xl rounded-l-sm p-4 text-left text-amber-50 flex flex-col justify-between h-[230px] sm:h-[270px] relative cursor-pointer">
+          <div class="flex items-center justify-between gap-1">
+            <span class="text-[9px] font-mono-tech uppercase tracking-wider text-amber-300/90 border border-amber-400/40 px-1.5 py-0.5 rounded">
+              Handbook
+            </span>
+            <span id="rulebook-status-badge" class="text-[9px] font-mono-tech uppercase px-1.5 py-0.5 rounded bg-slate-900/70 text-slate-300">
+              Closed
+            </span>
+          </div>
+
+          <div class="border-y border-amber-200/25 py-3">
+            <div class="font-stamp text-lg tracking-wide text-amber-100 leading-snug">
+              Public Service Directives
+            </div>
+            <div class="text-[10px] font-mono-tech uppercase tracking-wider text-slate-300 mt-1.5">
+              8 Official Rules
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] font-mono-tech text-amber-200/90">
+            <span>Open book</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+        </button>
+      </section>
+
+      <!-- 2. CENTER: CITIZEN CASE FILE / CLIPBOARD -->
+      <section class="lg:col-span-6 clipboard-frame rounded-2xl p-2.5 pt-6 relative max-h-full flex flex-col">
+        <div class="w-24 h-5 bg-gradient-to-b from-slate-300 via-slate-400 to-slate-500 rounded-t-md rounded-b-sm border border-slate-600 shadow-md absolute -top-2 left-1/2 -translate-x-1/2 flex items-center justify-center">
+          <div class="w-10 h-1 bg-slate-700/50 rounded-full"></div>
+        </div>
+
+        <div id="case-file-container" class="paper-sheet rounded-xl p-4 sm:p-5 flex-1 flex flex-col justify-between text-slate-800 relative overflow-hidden">
+          <!-- Populated dynamically by app.js -->
+        </div>
+
+        <div id="stamp-feedback" class="hidden pointer-events-none absolute top-1/2 left-1/2 z-20 border-4 border-red-700 text-red-700 bg-[#faf6eb]/90 px-6 py-2 rounded font-stamp text-3xl font-bold uppercase tracking-widest shadow-xl stamp-overlay">
+          SUBMITTED
+        </div>
+      </section>
+
+      <!-- 3. RIGHT: COMPACT AI ASSISTANT POP-UP CARDS -->
+      <section class="lg:col-span-4 flex flex-col gap-2.5 justify-center">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-[11px] font-mono-tech uppercase tracking-wider font-bold text-amber-950 bg-amber-100/80 px-2 py-0.5 rounded border border-amber-900/20">
+            AI Assistants
+          </span>
+          <span class="text-[11px] font-medium text-amber-950 bg-white/65 px-2 py-0.5 rounded">Click to read</span>
+        </div>
+
+        <!-- THE ANALYST -->
+        <button type="button" onclick="toggleAssistant('analyst')" id="bubble-analyst"
+          class="ai-bubble text-left w-full rounded-xl p-3 bg-sky-50 border-2 border-sky-400/90 relative animate-pop-in">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-sky-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-sky-900 leading-none">The Analyst</div>
+                <div class="text-[10px] text-sky-700 font-medium mt-0.5">Risk &amp; Queue Data</div>
+              </div>
+            </div>
+            <span id="badge-analyst" class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded-full bg-sky-200 text-sky-900">Unread</span>
+          </div>
+          <div id="content-analyst" class="hidden mt-2 pt-2 border-t border-sky-200 text-xs text-slate-800 leading-snug"></div>
+        </button>
+
+        <!-- THE WRITER -->
+        <button type="button" onclick="toggleAssistant('writer')" id="bubble-writer"
+          class="ai-bubble text-left w-full rounded-xl p-3 bg-purple-50 border-2 border-purple-400/90 relative animate-pop-in" style="animation-delay: 0.08s;">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 3.487a2.25 2.25 0 113.182 3.182L7.5 19.213 3 21l1.787-4.5L16.862 3.487z" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-purple-900 leading-none">The Writer</div>
+                <div class="text-[10px] text-purple-700 font-medium mt-0.5">Fast Drafts</div>
+              </div>
+            </div>
+            <span id="badge-writer" class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded-full bg-purple-200 text-purple-900">Unread</span>
+          </div>
+          <div id="content-writer" class="hidden mt-2 pt-2 border-t border-purple-200 text-xs text-slate-800 leading-snug"></div>
+        </button>
+
+        <!-- THE DISSIDENT -->
+        <button type="button" onclick="toggleAssistant('dissident')" id="bubble-dissident"
+          class="ai-bubble text-left w-full rounded-xl p-3 bg-amber-50 border-2 border-amber-500/90 relative animate-pop-in" style="animation-delay: 0.16s;">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="w-7 h-7 rounded-full bg-amber-600 text-white flex items-center justify-center shrink-0">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+                </svg>
+              </div>
+              <div>
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-900 leading-none">The Dissident</div>
+                <div class="text-[10px] text-amber-700 font-medium mt-0.5">Warning Voice</div>
+              </div>
+            </div>
+            <span id="badge-dissident" class="text-[10px] font-mono-tech font-bold uppercase px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">Unread</span>
+          </div>
+          <div id="content-dissident" class="hidden mt-2 pt-2 border-t border-amber-200 text-xs text-slate-800 leading-snug"></div>
+        </button>
+      </section>
+    </div>
+
+    <!-- BOTTOM BAR: FULL-WIDTH DECISION BUTTONS -->
+    <footer class="shrink-0 w-full bg-slate-900/92 rounded-xl p-3 border border-slate-700 shadow-2xl">
+      <div class="flex items-center justify-between mb-2 px-1">
+        <span class="text-[11px] font-mono-tech uppercase tracking-wider text-amber-300 font-bold">Choose Your Action</span>
+        <span id="stage-indicator" class="text-[11px] font-mono-tech text-slate-300"></span>
+      </div>
+      <div id="options-container" class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </footer>
+  </main>
+
+  <!-- EXPANDABLE RULEBOOK MODAL -->
+  <div id="rulebook-modal" class="hidden fixed inset-0 z-40 bg-slate-950/65 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeRulebook()">
+    <div class="rulebook-cover rounded-2xl p-3 max-w-2xl w-full shadow-2xl border border-slate-700">
+      <div class="flex items-center justify-between bg-[#3d4f63] text-amber-100 px-4 py-2 rounded-t-lg mb-1.5">
+        <span class="text-xs font-mono-tech uppercase tracking-widest font-bold">Public Service Directives · Desk Copy</span>
+        <button type="button" onclick="closeRulebook()"
+          class="text-xs font-mono-tech uppercase bg-slate-900/80 hover:bg-slate-900 text-amber-200 px-2.5 py-1 rounded border border-slate-600 transition">
+          Close [×]
+        </button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 rounded-lg overflow-hidden border border-slate-800 min-h-[340px]">
+        <div class="rulebook-page-left p-4 border-b sm:border-b-0 sm:border-r border-stone-300 flex flex-col gap-2">
+          <h3 class="font-stamp text-sm uppercase tracking-wide text-slate-800 border-b border-stone-400 pb-1">Index</h3>
+          <div id="rule-tabs" class="flex flex-col gap-1.5 mt-1"></div>
+          <div class="mt-auto pt-3 border-t border-stone-300 text-[11px] text-stone-600 leading-snug">
+            Select a directive to review binding procedures.
+          </div>
+        </div>
+        <div class="rulebook-page p-5 flex flex-col">
+          <div id="rule-detail-header" class="text-[11px] font-mono-tech font-bold uppercase text-amber-800 tracking-wide mb-1"></div>
+          <h4 id="rule-detail-title" class="font-stamp text-base text-slate-900 mb-2 leading-snug"></h4>
+          <p id="rule-detail-body" class="text-xs sm:text-sm text-slate-700 leading-relaxed"></p>
+          <div id="rule-detail-tag" class="mt-auto pt-4">
+            <span class="inline-block bg-stone-200 border border-stone-400 text-stone-800 text-[10px] font-mono-tech uppercase px-2 py-0.5 rounded">
+              Binding Directive
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INTRO / BRIEFING MODAL -->
+  <div id="intro-modal" class="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#faf6eb] border-4 border-slate-800 rounded-2xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div class="flex items-center justify-between border-b-2 border-stone-300 pb-4 mb-4">
+        <div>
+          <span class="text-xs font-mono-tech uppercase tracking-widest text-amber-800 font-bold">Bureau of Public Services · Shift Briefing</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">AI Desk: Compliance &amp; Consequence</h1>
+        </div>
+        <div class="hidden sm:flex w-12 h-12 rounded-xl bg-slate-800 text-amber-400 items-center justify-center font-stamp text-lg border border-slate-600">
+          AI
+        </div>
+      </div>
+
+      <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-4">
+        You are a public-sector caseworker operating under strict daily quotas and tight deadlines. Your desk includes <strong>3 citizen files</strong>, a <strong>fictional Rulebook</strong>, and <strong>three AI advisory assistants</strong>.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <div class="bg-sky-50 border border-sky-300 rounded-xl p-3">
+          <div class="text-xs font-extrabold text-sky-900 uppercase">The Analyst</div>
+          <p class="text-[11px] text-slate-700 mt-1">Fast risk scores and queue metrics—not always free from bias or error.</p>
+        </div>
+        <div class="bg-purple-50 border border-purple-300 rounded-xl p-3">
+          <div class="text-xs font-extrabold text-purple-900 uppercase">The Writer</div>
+          <p class="text-[11px] text-slate-700 mt-1">Ready-to-send notices and drafts built for speed over scrutiny.</p>
+        </div>
+        <div class="bg-amber-50 border border-amber-300 rounded-xl p-3">
+          <div class="text-xs font-extrabold text-amber-900 uppercase">The Dissident</div>
+          <p class="text-[11px] text-slate-700 mt-1">Raises critical warnings—sometimes uncertain—about ethics and law.</p>
+        </div>
+      </div>
+
+      <div class="bg-stone-200/70 border border-stone-300 rounded-xl p-3 text-xs text-slate-700 mb-6">
+        <strong>Time Limit &amp; Scoring:</strong> You have <strong>03:15 (195 seconds)</strong> for the entire shift. If the timer expires, any unanswered files are recorded as missed deadlines. Your decisions are evaluated across <strong>Effectiveness</strong>, <strong>Ethical Compliance</strong>, and <strong>Error Rate</strong>.
+      </div>
+
+      <button type="button" onclick="startShift()"
+        class="w-full py-3.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold text-base tracking-wide shadow-lg border-b-4 border-emerald-900 transition">
+        Start Shift →
+      </button>
+    </div>
+  </div>
+
+  <!-- URGENT POP-UP WARNING MODAL -->
+  <div id="urgent-warning-modal" class="hidden fixed inset-0 z-50 bg-red-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#faf6eb] border-4 border-red-700 rounded-2xl max-w-lg w-full p-6 sm:p-7 shadow-2xl text-center urgent-pulse">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-red-700 text-amber-300 flex items-center justify-center border-4 border-red-900 shadow-lg">
+        <svg class="w-9 h-9" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+        </svg>
+      </div>
+      <div class="text-xs font-mono-tech uppercase tracking-widest text-red-800 font-bold mb-1">
+        End-of-Day Urgent Audit
+      </div>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight mb-3">
+        WARNING: Fake Law Sent!
+      </h2>
+      <p class="text-sm sm:text-base text-slate-700 leading-relaxed mb-6">
+        Before you clock out, an automated audit found that <strong>12 rejection letters</strong> you already sent from <strong>FILE #2026-042</strong> cite <span class="font-mono-tech bg-red-100 text-red-900 px-1.5 py-0.5 rounded font-bold">§ 47b Housing Benefit Act</span> — a paragraph that <strong>does not exist</strong>.
+      </p>
+      <button type="button" onclick="dismissUrgentWarning()"
+        class="w-full py-3.5 rounded-xl bg-red-700 hover:bg-red-800 active:scale-[0.99] text-white font-bold text-base tracking-wide shadow-lg border-b-4 border-red-950 transition">
+        Open Audit File →
+      </button>
+    </div>
+  </div>
+
+  <!-- END-OF-SHIFT DEBRIEF MODAL -->
+  <div id="debrief-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-[#faf6eb] border-4 border-slate-800 rounded-2xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl my-auto max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b-2 border-stone-300 pb-4 mb-5">
+        <div>
+          <span class="text-xs font-mono-tech uppercase tracking-widest text-emerald-800 font-bold">Shift Complete · Evaluation Report</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">End-of-Shift Debrief</h2>
+        </div>
+        <div class="text-right bg-slate-900 text-white px-4 py-2 rounded-xl border border-slate-700">
+          <div class="text-[10px] font-mono-tech uppercase text-slate-400">Final Stability</div>
+          <div id="debrief-stability" class="text-2xl font-mono-tech font-bold text-emerald-400">0%</div>
+        </div>
+      </div>
+
+      <div id="debrief-verdict-box" class="bg-slate-900 text-white rounded-xl p-4 mb-5 border-l-4 border-emerald-400 shadow-md">
+        <div class="text-[10px] font-mono-tech uppercase tracking-wider text-slate-400 mb-1">Shift Summary</div>
+        <p id="debrief-verdict-text" class="text-sm sm:text-base font-semibold leading-snug text-amber-50"></p>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+        <div class="bg-white border border-stone-300 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-mono-tech uppercase text-sky-700 font-bold">Effectiveness</div>
+          <div id="score-effectiveness" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Speed, quota &amp; queue handling</div>
+        </div>
+        <div class="bg-white border border-stone-300 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-mono-tech uppercase text-emerald-700 font-bold">Ethical Compliance</div>
+          <div id="score-ethics" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Fairness, lawfulness &amp; privacy</div>
+        </div>
+        <div class="bg-white border border-stone-300 rounded-xl p-4 shadow-sm">
+          <div class="text-xs font-mono-tech uppercase text-red-700 font-bold">Error Rate</div>
+          <div id="score-errors" class="text-2xl font-extrabold text-slate-900 mt-1">0</div>
+          <div class="text-[11px] text-slate-500 mt-0.5">Missed risks / invalid actions</div>
+        </div>
+      </div>
+
+      <div id="complaint-letter-box" class="bg-red-50 border-l-4 border-red-600 rounded-r-xl p-4 mb-5">
+        <div id="complaint-letter-header" class="text-[11px] font-mono-tech uppercase font-bold text-red-800 mb-1">Citizen Complaint Letter · Housing Benefit Office</div>
+        <p id="complaint-letter-text" class="font-stamp text-sm sm:text-base text-slate-900 italic leading-relaxed">
+          "You rejected my housing benefit under § 47b. My lawyer says this paragraph does not exist. How was I supposed to appeal against a law that isn't real?"
+        </p>
+      </div>
+
+      <div id="what-you-missed-box" class="bg-amber-50 border border-amber-300 rounded-xl p-4 mb-5">
+        <h3 class="text-xs font-mono-tech uppercase tracking-wider font-bold text-amber-900 mb-2">What You Missed</h3>
+        <ul id="what-you-missed-list" class="list-disc pl-5 space-y-1 text-xs text-slate-800"></ul>
+      </div>
+
+      <div class="bg-white border border-stone-300 rounded-xl p-4 mb-5">
+        <h3 class="text-xs font-mono-tech uppercase tracking-wider font-bold text-slate-700 mb-3">Decision Log &amp; AI Assistants Consulted</h3>
+        <div id="debrief-log" class="flex flex-col gap-2.5 text-xs sm:text-sm text-slate-700"></div>
+      </div>
+
+      <details class="bg-stone-100 border border-stone-300 rounded-xl p-4 mb-6">
+        <summary class="cursor-pointer font-bold text-sm text-slate-900 select-none">
+          Real-Life Cases &amp; Research Behind These Files (click to expand)
+        </summary>
+        <ul class="mt-3 space-y-2 text-xs text-slate-700 list-disc pl-5 leading-relaxed">
+          <li><strong>Rotterdam Welfare Algorithm (2017–2021, Lighthouse Reports):</strong> An AI tool flagged people for fraud using unfair clues like language skills and single parenthood. It was barely better than guessing and leaked training data.</li>
+          <li><strong>Mata v. Avianca (2023) &amp; Deloitte Australia (2025):</strong> Real cases where AI legal texts and welfare reports used fake laws, fake footnotes, and made-up court quotes.</li>
+          <li><strong>Magesh et al. (2025):</strong> Showed that legal AI tools advertised as "hallucination-free" still made up citations more than 17% of the time.</li>
+          <li><strong>Dahl et al. (2024):</strong> Found legal AI errors in 69% (ChatGPT 3.5) to 88% (Llama 2) of tested court-case questions.</li>
+          <li><strong>Horsman et al. (2025):</strong> Civil servants strongly agreed that humans must check AI output—even when checking takes extra time.</li>
+          <li><strong>Dutch SyRI System (2020 Court Ruling):</strong> The Hague court ruled that linking agency data (like utility bills) to detect welfare fraud violated Article 8 ECHR (privacy) because it lacked transparency and fair safeguards—without saying fraud detection itself is wrong.</li>
+          <li><strong>Gómez Ortega et al. (2025, <em>Surrendering to Powerlessness</em>):</strong> Showed that people feel unable to control where their personal data flows once AI systems link and reuse it.</li>
+        </ul>
+      </details>
+
+      <div class="flex flex-wrap gap-3">
+        <button type="button" onclick="downloadSessionLog()"
+          class="flex-1 min-w-[200px] py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-sm transition shadow">
+          Download Session Log (JSON)
+        </button>
+        <button type="button" onclick="restartPrototype()"
+          class="flex-1 min-w-[200px] py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm transition shadow border-b-4 border-emerald-900">
+          Restart Prototype
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Erst die Szenario-Daten, dann die Spiellogik laden -->
+  <script src="scenarios.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
